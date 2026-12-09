@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.10"
+
+      - name: Create .env for CI (throwaway database)
+        run: cp .env.example .env
+
+      - name: Run the pipeline on one month
+        run: make all MONTHS=2026-01
+
+      - name: Run tests
+        run: make test
+
+      - name: Upload business-question results
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: results
+          path: docs/results.md
+
+      - name: Stop Postgres
+        if: always()
+        run: docker compose down -v
