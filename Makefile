@@ -54,6 +54,7 @@ silver:
 
 gold:
 	$(PSQL) < sql/gold/01_star_schema.sql
+	$(PSQL) < sql/gold/02_scd2_dim_zone.sql
 
 stop:
 	docker compose stop
