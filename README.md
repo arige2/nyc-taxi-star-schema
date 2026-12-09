@@ -33,12 +33,16 @@ flowchart LR
 ## Star schema (gold)
 
 ```mermaid
-erDiagram
-    fact_trips }o--|| dim_date : pickup_date_key
-    fact_trips }o--|| dim_zone : pickup_zone_key
-    fact_trips }o--|| dim_zone : dropoff_zone_key
-    fact_trips }o--|| dim_payment_type : payment_type_id
-    fact_trips }o--|| dim_vendor : vendor_id
+flowchart TB
+    D["dim_date<br/>date_key · full_date · month · day_name · is_weekend"]
+    V["dim_vendor<br/>vendor_id · vendor_name"]
+    F{{"fact_trips<br/>one row per trip<br/>distance · duration · fare · tip · total"}}
+    Z["dim_zone (SCD2)<br/>zone_key · location_id · borough · zone<br/>valid_from · valid_to · is_current"]
+    P["dim_payment_type<br/>payment_type_id · payment_type_name"]
+    D ---|pickup_date_key| F
+    V ---|vendor_id| F
+    F ---|"pickup_zone_key<br/>dropoff_zone_key"| Z
+    F ---|payment_type_id| P
 ```
 
 - **`fact_trips`**: grain = one row per clean trip (**10,491,023 rows**). Measures: distance, duration, fare, tip, tolls, surcharges, total.
