@@ -13,7 +13,7 @@ PSQL     := docker compose exec -T postgres psql -U $(POSTGRES_USER) -d $(POSTGR
 TRIP_FILES := $(foreach m,$(MONTHS),$(RAW)/yellow_tripdata_$(m).parquet)
 ZONE_FILE  := $(RAW)/taxi_zone_lookup.csv
 
-.PHONY: all help setup up download bronze silver gold stop analysis test
+.PHONY: all help setup up download bronze silver gold stop analysis test dashboard
 
 all: setup up download bronze silver gold analysis
 
@@ -64,3 +64,7 @@ analysis:
 
 test:
 	$(PY) -m pytest -v
+
+dashboard:
+	docker compose --profile dashboard up -d metabase
+	@echo "Metabase is starting at http://localhost:3000 (first start takes 1-2 minutes)"
