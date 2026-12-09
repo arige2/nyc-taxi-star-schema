@@ -13,7 +13,7 @@ PSQL     := docker compose exec -T postgres psql -U $(POSTGRES_USER) -d $(POSTGR
 TRIP_FILES := $(foreach m,$(MONTHS),$(RAW)/yellow_tripdata_$(m).parquet)
 ZONE_FILE  := $(RAW)/taxi_zone_lookup.csv
 
-.PHONY: all help setup up download bronze silver gold stop analysis
+.PHONY: all help setup up download bronze silver gold stop analysis test
 
 all: setup up download bronze silver gold analysis
 
@@ -61,3 +61,6 @@ stop:
 
 analysis:
 	$(PY) src/run_analysis.py
+
+test:
+	$(PY) -m pytest -v
