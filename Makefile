@@ -13,9 +13,9 @@ PSQL     := docker compose exec -T postgres psql -U $(POSTGRES_USER) -d $(POSTGR
 TRIP_FILES := $(foreach m,$(MONTHS),$(RAW)/yellow_tripdata_$(m).parquet)
 ZONE_FILE  := $(RAW)/taxi_zone_lookup.csv
 
-.PHONY: all help setup up download bronze silver gold stop
+.PHONY: all help setup up download bronze silver gold stop analysis
 
-all: setup up download bronze silver gold
+all: setup up download bronze silver gold analysis
 
 help:
 	@echo "make all       run the whole pipeline end to end"
@@ -58,3 +58,6 @@ gold:
 
 stop:
 	docker compose stop
+
+analysis:
+	$(PY) src/run_analysis.py
